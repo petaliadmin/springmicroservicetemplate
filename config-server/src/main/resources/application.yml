@@ -1,0 +1,22 @@
+server:
+  port: 8888
+
+spring:
+  application:
+    name: config-server
+  profiles:
+    active: native
+  cloud:
+    config:
+      server:
+        native:
+          # Chemin relatif au répertoire de travail du process : "../config-repo" quand on lance
+          # le module depuis config-server/ (IDE, mvn spring-boot:run) ; Docker le surcharge avec
+          # CONFIG_REPO_LOCATION=file:/config-repo (volume monté dans le conteneur).
+          search-locations: ${CONFIG_REPO_LOCATION:file:../config-repo}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

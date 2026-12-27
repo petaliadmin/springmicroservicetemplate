@@ -1,0 +1,79 @@
+{
+  "realm": "ecommerce-realm",
+  "enabled": true,
+  "sslRequired": "none",
+  "registrationAllowed": false,
+  "clients": [
+    {
+      "clientId": "angular-app",
+      "name": "Angular SPA",
+      "enabled": true,
+      "publicClient": true,
+      "protocol": "openid-connect",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": false,
+      "redirectUris": ["http://localhost:4200/*"],
+      "webOrigins": ["http://localhost:4200"],
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      }
+    },
+    {
+      "clientId": "gateway-service",
+      "name": "API Gateway",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "gateway-secret",
+      "protocol": "openid-connect",
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true
+    }
+  ],
+  "roles": {
+    "realm": [
+      { "name": "ADMIN", "description": "Administrateur de la plateforme" },
+      { "name": "SELLER", "description": "Vendeur / gestion catalogue" },
+      { "name": "CLIENT", "description": "Client final" }
+    ]
+  },
+  "users": [
+    {
+      "username": "admin1",
+      "enabled": true,
+      "email": "admin1@ecommerce.local",
+      "emailVerified": true,
+      "firstName": "Admin",
+      "lastName": "Ecommerce",
+      "credentials": [
+        { "type": "password", "value": "admin123", "temporary": false }
+      ],
+      "realmRoles": ["ADMIN"]
+    },
+    {
+      "username": "client1",
+      "enabled": true,
+      "email": "client1@ecommerce.local",
+      "emailVerified": true,
+      "firstName": "Client",
+      "lastName": "Ecommerce",
+      "credentials": [
+        { "type": "password", "value": "client123", "temporary": false }
+      ],
+      "realmRoles": ["CLIENT"]
+    },
+    {
+      "username": "seller1",
+      "enabled": true,
+      "email": "seller1@ecommerce.local",
+      "emailVerified": true,
+      "firstName": "Seller",
+      "lastName": "Ecommerce",
+      "credentials": [
+        { "type": "password", "value": "seller123", "temporary": false }
+      ],
+      "realmRoles": ["SELLER"]
+    }
+  ]
+}

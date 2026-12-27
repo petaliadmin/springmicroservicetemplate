@@ -1,0 +1,54 @@
+package com.ecommerce.paiementservice.outbox;
+
+import com.ecommerce.paiementservice.entity.OutboxEvent;
+import com.ecommerce.paiementservice.repository.OutboxEventRepository;
+import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.Instant;
+import java.util.List;
+import java.util.Map;
+
+@Component
+public class OutboxPublisher {
+
+    private static final Map<String, String> EVENT_TYPE_TO_TOPIC = Map.of(
+            "PAYMENT_SUCCEEDED", KafkaTopics.PAYMENT_SUCCEEDED,
+            "PAYMENT_FAILED", KafkaTopics.PAYMENT_FAILED
+    );
+
+    private final OutboxEventRepository outboxEventRepository;
+    private final KafkaTemplate<String, String> kafkaTemplate;
+
+    public OutboxPublisher(OutboxEventRepository outboxEventRepository, KafkaTemplate<String, String> kafkaTemplate) {
+        this.outboxEventRepository = outboxEventRepository;
+        this.kafkaTemplate = kafkaTemplate;
+    }
+
+    @Scheduled(fixedDelay = 500)
+    @Transactional
+    public void publishPendingEvents() {
+        List<OutboxEvent> pending = outboxEventRepository.findTop100ByPublishedFalseOrderByCreatedAtAsc();
+        for (OutboxEvent event : pending) {
+            String topic = resolveTopic(event.getEventType());
+            kafkaTemplate.send(topic, event.getAggregateId(), event.getPayload())
+                    .whenComplete((result, ex) -> {
+                        if (ex == null) {
+                            event.setPublished(true);
+                            event.setPublishedAt(Instant.now());
+                            outboxEventRepository.save(event);
+                        }
+                    });
+        }
+    }
+
+    private String resolveTopic(String eventType) {
+        String topic = EVENT_TYPE_TO_TOPIC.get(eventType);
+        if (topic == null) {
+            throw new IllegalStateException("Topic inconnu pour le type d'événement " + eventType);
+        }
+        return topic;
+    }
+}
