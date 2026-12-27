@@ -174,10 +174,6 @@ services:
     container_name: pratique-config-server
     ports:
       - "8888:8888"
-    environment:
-      CONFIG_REPO_LOCATION: file:/config-repo
-    volumes:
-      - ./config-repo:/config-repo:ro
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8888/actuator/health"]
       interval: 5s
