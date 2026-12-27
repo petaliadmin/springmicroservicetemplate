@@ -5,7 +5,7 @@ spring:
   datasource:
     url: jdbc:postgresql://localhost:5432/edb
     username: babs
-    password: Babs912
+    password: '{cipher}f0180420659238fb372febad9286b3a8b951c7c7c8ba96f624ea3536ac2fd105'
     driver-class-name: org.postgresql.Driver
   jpa:
     hibernate:
